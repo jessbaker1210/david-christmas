@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas, David</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; font-family: Georgia, serif; color: #fff;
+    background: linear-gradient(160deg, #7a0f1d, #1c4a2e);
+    display: flex; align-items: center; justify-content: center; overflow-x: hidden;
+  }
+  canvas#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .stage { position: relative; z-index: 1; width: 100%; max-width: 460px; padding: 20px; text-align: center; }
+  .page { display: none; animation: fade .8s ease; }
+  .page.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: 2.1rem; margin-bottom: 12px; }
+  h2 { font-size: 1.6rem; margin-bottom: 12px; }
+  p { font-size: 1.1rem; line-height: 1.6; margin-bottom: 16px; }
+  .card { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3);
+    border-radius: 18px; padding: 24px 20px; backdrop-filter: blur(4px); }
+  button { background: #f5d36b; color: #5a0b16; border: 0; border-radius: 30px;
+    padding: 12px 28px; font-size: 1.05rem; font-family: inherit; font-weight: bold; cursor: pointer; margin-top: 8px; }
+  button:active { transform: scale(.96); }
+  .envelope { font-size: 6rem; cursor: pointer; animation: bounce 1.6s infinite; display: inline-block; }
+  @keyframes bounce { 50% { transform: translateY(-12px) rotate(-4deg); } }
+  .photos { display: flex; gap: 10px; margin: 14px 0; }
+  .photo { flex: 1; }
+  .photo img, .photo .ph { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 12px;
+    border: 3px solid #fff; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+  .photo span { display: block; font-size: .9rem; margin-top: 6px; }
+  .big { font-size: 2.4rem; color: #f5d36b; margin: 10px 0; }
+  .heart { position: fixed; bottom: -30px; font-size: 1.8rem; z-index: 2; pointer-events: none; animation: rise 3.5s linear forwards; }
+  @keyframes rise { to { transform: translateY(-110vh) rotate(20deg); opacity: 0; } }
+  .dots { margin-top: 18px; font-size: .8rem; opacity: .7; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<div class="stage">
+
+  <!-- Cover -->
+  <div class="page active" id="p0">
+    <h1>A little something for you, David</h1>
+    <div class="envelope" onclick="go(1)">💌</div>
+    <p>Tap the envelope to open</p>
+  </div>
+
+  <!-- Shirt + hoodie -->
+  <div class="page" id="p1">
+    <div class="card">
+      <h2>Merry Christmas, my love</h2>
+      <p>I have a confession: your camo shirt and your colorful hoodie didn't make it here in time. I'm so sorry. I wanted you to unwrap them this morning.</p>
+      <p>They're on their way, and here's a peek at what's coming:</p>
+      <div class="photos">
+        <div class="photo">
+          <img src="images/camo-shirt.jpg" alt="Camo shirt" onerror="this.outerHTML='<div class=ph>Add camo-shirt.jpg</div>'">
+          <span>Camo Shirt</span>
+        </div>
+        <div class="photo">
+          <img src="images/colorful-hoodie.jpg" alt="Colorful hoodie" onerror="this.outerHTML='<div class=ph>Add colorful-hoodie.jpg</div>'">
+          <span>Colorful Hoodie</span>
+        </div>
+      </div>
+      <button onclick="go(2)">Next</button>
+    </div>
+  </div>
+
+  <!-- Hat -->
+  <div class="page" id="p2">
+    <div class="card">
+      <h2>And about that hat...</h2>
+      <div class="photo" style="max-width:200px;margin:0 auto 14px">
+        <img src="images/hat.jpg" alt="Hat" onerror="this.outerHTML='<div class=ph>Add hat.jpg</div>'">
+      </div>
+      <p>It's out of stock right now. But the second it's available again, it's yours. I'm keeping a close eye on it, so consider it already on its way to your head.</p>
+      <button onclick="go(3)">One more thing...</button>
+    </div>
+  </div>
+
+  <!-- Love note -->
+  <div class="page" id="p3">
+    <div class="card">
+      <h2>The best gift is you</h2>
+      <p>Thank you for being my best friend, my safe place, and my favorite person to do life with. You make every ordinary day feel like Christmas.</p>
+      <p>No shirt, hoodie, or hat could ever say how grateful I am for you, so I'll just say it myself.</p>
+      <button onclick="reveal()">Tap to open my heart</button>
+      <div id="final" style="display:none">
+        <div class="big">I love you more! ❤️</div>
+        <p>Merry Christmas, David.<br>Forever yours,<br><b>Jessica</b></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+  const pages = [...document.querySelectorAll('.page')];
+  function go(n) {
+    pages.forEach((p, i) => p.classList.toggle('active', i === n));
+    document.getElementById('dots').textContent = n ? '● '.repeat(n) + '○ '.repeat(3 - n) : '';
+    if (n === 0) return;
+    hearts(6);
+  }
+  function reveal() {
+    document.querySelector('#p3 button').style.display = 'none';
+    document.getElementById('final').style.display = 'block';
+    hearts(40);
+  }
+  function hearts(n) {
+    for (let i = 0; i < n; i++) setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = ['❤️','💖','💕','🎄'][Math.floor(Math.random()*4)];
+      h.style.left = Math.random()*100 + 'vw';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 3600);
+    }, i * 90);
+  }
+
+  // Snow
+  const c = document.getElementById('snow'), x = c.getContext('2d');
+  let flakes = [];
+  function size() { c.width = innerWidth; c.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < 70; i++) flakes.push({ x: Math.random()*innerWidth, y: Math.random()*innerHeight, r: Math.random()*3+1, s: Math.random()+.5 });
+  (function snow() {
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    flakes.forEach(f => {
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill();
+      f.y += f.s; f.x += Math.sin(f.y/30) * .4;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random()*c.width; }
+    });
+    requestAnimationFrame(snow);
+  })();
+</script>
+</body>
+</html>
